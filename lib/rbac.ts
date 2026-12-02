@@ -25,11 +25,13 @@ export const ROUTE_RULES: Rule[] = [
   { prefix: "/pengawasan", any: ["audit:read", "directives:read", "directives:create", "directives:resolve"] },
   { prefix: "/api/audit-logs", any: ["audit:read"] },
   { prefix: "/api/directives", any: ["directives:read", "directives:create", "directives:resolve"] },
+  { prefix: "/workload", any: ["workload:read_all", "workload:read_division"] },
+  { prefix: "/api/workload", any: ["workload:read_all", "workload:read_division"] },
+  { prefix: "/tasks", any: ["tasks:read_all", "tasks:read_division", "tasks:read_own", "tasks:create"] },
+  { prefix: "/api/tasks", any: ["tasks:read_all", "tasks:read_division", "tasks:read_own", "tasks:create"] },
   { prefix: "/documents/new", any: ["documents:create"] },
   { prefix: "/documents", any: ["documents:read_all", "documents:read_division", "documents:create"] },
   { prefix: "/api/documents", any: ["documents:read_all", "documents:read_division", "documents:create"] },
-  { prefix: "/api/workload", any: ["workload:read_all", "workload:read_division"] },
-  { prefix: "/api/tasks", any: ["tasks:read_all", "tasks:read_division", "tasks:read_own", "tasks:create"] },
   { prefix: "/admin/users", any: ["users:manage_roles"] },
   { prefix: "/admin/roles", any: ["roles:manage_permissions"] },
 ];
@@ -45,8 +47,10 @@ export function hasAny(perms: ReadonlySet<string> | readonly string[], needed: r
 
 export type NavItem = { href: string; label: string; any: PermissionCode[] };
 export const NAV_ITEMS: NavItem[] = [
-  { href: "/dashboard", label: "Dashboard", any: ["dashboard:view_all", "dashboard:view_division"] },
+  { href: "/dashboard", label: "Dashboard IPMS", any: ["dashboard:view_all", "dashboard:view_division"] },
   { href: "/pengawasan", label: "Pengawasan", any: ["audit:read", "directives:read", "directives:create", "directives:resolve"] },
+  { href: "/workload", label: "Beban Kerja", any: ["workload:read_all", "workload:read_division"] },
+  { href: "/tasks", label: "Tugas & Sub-Event", any: ["tasks:read_all", "tasks:read_division", "tasks:read_own", "tasks:create"] },
   { href: "/documents", label: "Persuratan", any: ["documents:read_all", "documents:read_division", "documents:create"] },
   { href: "/admin/users", label: "Pengguna & Role", any: ["users:manage_roles"] },
   { href: "/admin/roles", label: "Matriks Hak Akses", any: ["roles:manage_permissions"] },
@@ -54,5 +58,7 @@ export const NAV_ITEMS: NavItem[] = [
 ];
 
 export function homeFor(perms: ReadonlySet<string>) {
-  return hasAny(perms, ["dashboard:view_all", "dashboard:view_division"]) ? "/dashboard" : "/akun";
+  if (hasAny(perms, ["dashboard:view_all", "dashboard:view_division"])) return "/dashboard";
+  if (hasAny(perms, ["tasks:read_own"])) return "/tasks";
+  return "/akun";
 }

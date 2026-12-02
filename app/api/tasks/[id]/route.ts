@@ -1,59 +1,62 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { guard, jsonError, pgError } from "@/lib/api";
 
-const PRIORITIES = ["low", "medium", "high", "critical"];
-const STATUSES = ["todo", "in_progress", "done"];
+export async function PATCH(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const auth = await guard("tasks:update_all", "tasks:update_division", "tasks:update_own");
+  if ("res" in auth) return auth.res;
+  const { ctx } = auth;
+  const { id } = await params;
 
-/** PATCH /api/tasks/[id] — pembaruan status cepat (1-klik Staff) atau detail tugas (Kadiv/Ketua/Admin). */
-export async function PATCH(req: NextRequest, rc: RouteContext<"/api/tasks/[id]">) {
-  const g = await guard("tasks:update_all", "tasks:update_division", "tasks:update_own");
-  if ("res" in g) return g.res;
+  let body: Record<string, unknown>;
+  try {
+    body = (await request.json()) as Record<string, unknown>;
+  } catch {
+    return jsonError(400, "Payload JSON tidak valid.");
+  }
 
-  const { id } = await rc.params;
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return jsonError(400, "ID tugas tidak valid.");
-
-  const body = await req.json().catch(() => null);
-  if (!body || typeof body !== "object") return jsonError(400, "Payload JSON tidak valid.");
-
-  const canManage = g.ctx.can("tasks:update_all", "tasks:update_division");
+  const canFullEdit = ctx.can("tasks:update_all", "tasks:update_division");
   const patch: Record<string, unknown> = {};
 
-  if ("status" in body) {
-    if (!STATUSES.includes(body.status)) return jsonError(400, "Status tugas tidak valid.");
+  if (typeof body.status === "string" && ["todo", "in_progress", "done"].includes(body.status)) {
     patch.status = body.status;
   }
 
-  if (canManage) {
-    if ("title" in body) {
-      const t = typeof body.title === "string" ? body.title.trim() : "";
-      if (t.length < 3 || t.length > 200) return jsonError(400, "Judul tugas harus 3–200 karakter.");
-      patch.title = t;
+  if (canFullEdit) {
+    if (typeof body.title === "string" && body.title.trim().length >= 3) patch.title = body.title.trim();
+    if ("description" in body) {
+      patch.description = typeof body.description === "string" && body.description.trim() ? body.description.trim() : null;
     }
-    if ("description" in body) patch.description = typeof body.description === "string" ? body.description.trim() || null : null;
-    if ("assignee_id" in body) patch.assignee_id = body.assignee_id || null;
-    if ("priority" in body) {
-      if (!PRIORITIES.includes(body.priority)) return jsonError(400, "Prioritas tidak valid.");
+    if ("assignee_id" in body) {
+      patch.assignee_id = typeof body.assignee_id === "string" && body.assignee_id ? body.assignee_id : null;
+    }
+    if (typeof body.priority === "string" && ["low", "medium", "high", "critical"].includes(body.priority)) {
       patch.priority = body.priority;
     }
-    if ("weight" in body) {
-      const w = Number(body.weight);
-      if (!Number.isInteger(w) || w < 1 || w > 5) return jsonError(400, "Bobot tugas harus 1–5.");
-      patch.weight = w;
+    if (typeof body.weight === "number" && body.weight >= 1 && body.weight <= 5) {
+      patch.weight = Math.round(body.weight);
     }
-    if ("sub_event" in body) patch.sub_event = typeof body.sub_event === "string" ? body.sub_event.trim() || null : null;
-    if ("due_date" in body) patch.due_date = body.due_date || null;
+    if ("due_date" in body) {
+      patch.due_date = typeof body.due_date === "string" && body.due_date ? body.due_date : null;
+    }
+    if ("sub_event" in body) {
+      patch.sub_event = typeof body.sub_event === "string" && body.sub_event.trim() ? body.sub_event.trim() : null;
+    }
   }
 
-  if (!Object.keys(patch).length) return jsonError(400, "Tidak ada perubahan yang diizinkan.");
+  if (Object.keys(patch).length === 0) {
+    return jsonError(422, "Tidak ada pembaruan tugas yang valid.");
+  }
 
-  const { data, error } = await g.ctx.supabase
+  const { data, error } = await ctx.supabase
     .from("tasks")
     .update(patch)
     .eq("id", id)
-    .select("id,title,description,division_id,assignee_id,priority,status,weight,sub_event,due_date,completed_at,updated_at")
-    .maybeSingle();
+    .select("*")
+    .single();
 
   if (error) return pgError(error);
-  if (!data) return jsonError(404, "Tugas tidak ditemukan atau tidak berwenang.");
   return NextResponse.json({ task: data });
 }

@@ -1,44 +1,64 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { guard, jsonError, pgError } from "@/lib/api";
+import { STATUS_META, type DocStatus } from "@/lib/documents/shared";
 import { uploadDocumentFile } from "@/lib/documents/upload";
 
-const STATUSES = ["draft", "submitted", "reviewed", "revision_needed", "approved", "rejected"];
+export async function PATCH(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const auth = await guard("documents:read_all", "documents:read_division", "documents:create");
+  if ("res" in auth) return auth.res;
+  const { ctx } = auth;
+  const { id } = await params;
 
-/**
- * PATCH /api/documents/[id]/status — JSON {status, note?} atau multipart (status, note, file) untuk ajukan ulang
- * dengan berkas revisi. Aturan state machine ditegakkan di database (RPC transition_document).
- */
-export async function PATCH(req: NextRequest, rc: RouteContext<"/api/documents/[id]/status">) {
-  const g = await guard("documents:read_all", "documents:read_division", "documents:create");
-  if ("res" in g) return g.res;
-  const { ctx } = g;
-  const { id } = await rc.params;
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return jsonError(400, "ID dokumen tidak valid.");
+  const contentType = request.headers.get("content-type") ?? "";
+  let toStatus = "";
+  let note: string | null = null;
+  let file: File | null = null;
 
-  let status: string, note: string | null = null, file: File | null = null;
-  if (req.headers.get("content-type")?.includes("multipart/form-data")) {
-    const f = await req.formData();
-    status = String(f.get("status") ?? ""); note = String(f.get("note") ?? "") || null;
-    const raw = f.get("file"); file = raw instanceof File && raw.size > 0 ? raw : null;
+  if (contentType.includes("multipart/form-data")) {
+    const fd = await request.formData();
+    toStatus = String(fd.get("status") ?? "").trim();
+    note = String(fd.get("note") ?? "").trim() || null;
+    const rawFile = fd.get("file");
+    if (rawFile instanceof File && rawFile.size > 0) file = rawFile;
   } else {
-    const b = await req.json().catch(() => null);
-    status = String(b?.status ?? ""); note = typeof b?.note === "string" ? b.note : null;
+    let body: { status?: unknown; note?: unknown };
+    try {
+      body = (await request.json()) as { status?: unknown; note?: unknown };
+    } catch {
+      return jsonError(400, "Payload tidak valid.");
+    }
+    toStatus = typeof body.status === "string" ? body.status.trim() : "";
+    note = typeof body.note === "string" && body.note.trim() ? body.note.trim() : null;
   }
-  if (!STATUSES.includes(status)) return jsonError(400, "Status tujuan tidak valid.");
 
-  let up: Awaited<ReturnType<typeof uploadDocumentFile>> | null = null;
-  if (file) {
-    up = await uploadDocumentFile(ctx, id, file);
-    if ("error" in up) return jsonError(up.error.status, up.error.message);
+  if (!toStatus || !(toStatus in STATUS_META)) {
+    return jsonError(422, "Status tujuan tidak valid.");
   }
+
+  let uploaded: { path: string; name: string; size: number; mime: string } | null = null;
+  if (file) {
+    const up = await uploadDocumentFile(ctx, id, file);
+    if ("error" in up) return jsonError(up.error.status, up.error.message);
+    uploaded = up.ok;
+  }
+
   const { data, error } = await ctx.supabase.rpc("transition_document", {
-    p_document_id: id, p_to_status: status, p_note: note,
-    p_file_path: up && "ok" in up ? up.ok.path : null, p_file_name: up && "ok" in up ? up.ok.name : null,
-    p_file_size: up && "ok" in up ? up.ok.size : null, p_file_mime: up && "ok" in up ? up.ok.mime : null,
+    p_document_id: id,
+    p_to_status: toStatus as DocStatus,
+    p_note: note,
+    p_file_path: uploaded?.path ?? null,
+    p_file_name: uploaded?.name ?? null,
+    p_file_size: uploaded?.size ?? null,
+    p_file_mime: uploaded?.mime ?? null,
   });
+
   if (error) {
-    if (up && "ok" in up) await ctx.supabase.storage.from("documents").remove([up.ok.path]);
+    if (uploaded) await ctx.supabase.storage.from("documents").remove([uploaded.path]);
     return pgError(error);
   }
+
   return NextResponse.json({ document: data });
 }

@@ -1,33 +1,19 @@
-# CENTRA
+# CENTRA — Backend Package (`mptfinalproject_be.zip`)
 
-Tata kelola kepanitiaan kampus — RBAC 5 role, dashboard progres & skor IPMS, dan persuratan birokrasi.
-Next.js (App Router, Cache Components) · TypeScript · Tailwind 4 · Supabase (Postgres, Auth, RLS, Storage, Realtime).
+Berisi seluruh artefak Backend CENTRA (Sprint 0, Sprint 1 & Sprint 2):
+- **Database & Security (`supabase/`):** Migrasi lengkap `0001_core_schema.sql` s.d. `0007_tasks_collaboration.sql`, `seed.sql`, `seed_demo.sql`, serta suite pengujian RLS & State Machine (`supabase/tests/rls_test.sql`, `rls_test_sprint2.sql`, `run.sh`).
+- **REST API Route Handlers (`app/api/`):**
+  - `/api/roles` & `/api/roles/[code]/permissions` (`US-01`)
+  - `/api/dashboard/summary` & `/api/dashboard/ipms` (`US-04 [REV]`)
+  - `/api/documents`, `/api/documents/submit`, `/api/documents/[id]/status`, `/api/documents/[id]/file` (`US-05`)
+  - `/api/audit-logs` & `/api/directives` (`US-02`)
+  - `/api/workload/divisions` (`US-03`)
+  - `/api/tasks`, `/api/tasks/[id]`, `/api/tasks/[id]/comments`, `/api/cron/reminders` (`US-06`)
+- **Edge Guard & Server Helpers:** `proxy.ts`, `lib/api.ts`, `lib/documents/upload.ts`, serta shared data layer (`lib/rbac.ts`, `lib/auth/*`, `lib/dashboard.ts`, `lib/audit.ts`, `lib/workload.ts`, `lib/documents/shared.ts`, `lib/supabase/*`).
+- **Dokumentasi Proyek (`docs/`):** Sprint 0, Sprint 1, dan Sprint 2.
 
-Cakupan paket ini: **Sprint 0** (dokumentasi inisiasi, ERD, RLS, wireframe, risiko) dan **Sprint 1** (US-01, US-04 REV, US-05).
-Sprint 2 (US-02, US-03, US-06) belum dikerjakan.
-
-## Mulai cepat
-```bash
-pnpm install
-cp .env.example .env.local        # isi URL + publishable/anon key Supabase
-```
-1. Di Supabase **SQL Editor** (atau `supabase db push`), jalankan berurutan `supabase/migrations/0001…0004`, lalu `supabase/seed.sql`
-   (opsional dev: `supabase/seed_demo.sql` agar dashboard terisi).
-2. Supabase → Authentication: buat user pertama (lewat **Add user**). **Akun pertama otomatis menjadi Admin.**
-   Setelah itu matikan *Allow new users to sign up* agar akun hanya dibuat oleh Anda.
-3. `pnpm dev` → http://localhost:3000, login, buka **Pengguna & Role** untuk menetapkan role + divisi.
-4. Realtime: pastikan publikasi `supabase_realtime` aktif (migrasi menambahkan tabel otomatis).
-
-## Skrip
-`pnpm dev` · `pnpm build` · `pnpm lint` · `pnpm typecheck` · `pnpm test:sql` (uji RLS/state machine/IPMS pada Postgres lokal:
-`PGURL=postgres://user:pass@localhost:5432/centra_test pnpm test:sql`, memakai stub skema Supabase)
-
-## Catatan arsitektur
-- Next.js 16: `middleware` diganti **`proxy.ts`**; sesi di-refresh dengan `@supabase/ssr`; 403 ditegakkan di proxy, di tiap Route Handler, dan terutama di **RLS**.
-- Aturan state machine surat ada di database (`document_transitions` + RPC `transition_document`), bukan di UI.
-- Berkas surat: bucket privat `documents`, PDF/DOCX ≤ 10 MB, akses via signed URL.
-- Dokumentasi lengkap: `docs/README.md`.
-
-## Belum diverifikasi
-UI belum diuji end-to-end terhadap proyek Supabase nyata (sandbox pembuatan tidak punya akses ke Supabase). Yang sudah diuji:
-migrasi + RLS + RPC (Postgres lokal), typecheck, lint, build produksi, dan perilaku tanpa-login (redirect 307 / 401).
+## Cara Integrasi dengan Frontend (`mptfinalproject_fe.zip`)
+1. Ekstrak `mptfinalproject_fe.zip` dan `mptfinalproject_be.zip` ke folder proyek yang sama.
+2. Jalankan `pnpm install` dan salin `.env.example` menjadi `.env.local`.
+3. Jalankan migrasi `0001` s.d. `0007` serta `supabase/seed.sql` pada Supabase SQL Editor.
+4. Jalankan `pnpm dev` atau `pnpm build`.

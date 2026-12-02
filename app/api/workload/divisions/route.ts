@@ -1,18 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { guard, jsonError, pgError } from "@/lib/api";
+import { guard, pgError } from "@/lib/api";
 import { getWorkloadReport } from "@/lib/workload";
 
-/** GET /api/workload/divisions?division_id= — distribusi beban kerja divisi & anggota + deteksi bottleneck. */
-export async function GET(req: NextRequest) {
-  const g = await guard("workload:read_all", "workload:read_division");
-  if ("res" in g) return g.res;
+export async function GET(request: NextRequest) {
+  const auth = await guard("workload:read_all", "workload:read_division");
+  if ("res" in auth) return auth.res;
 
-  const divisionId = req.nextUrl.searchParams.get("division_id");
-  if (divisionId && !/^[0-9a-f-]{36}$/i.test(divisionId)) {
-    return jsonError(400, "Parameter division_id tidak valid.");
-  }
+  const divisionId = request.nextUrl.searchParams.get("division_id");
+  const res = await getWorkloadReport(auth.ctx, divisionId);
+  if ("error" in res) return pgError(res.error as Parameters<typeof pgError>[0]);
 
-  const res = await getWorkloadReport(g.ctx, divisionId);
-  if ("error" in res && res.error) return pgError(res.error as never);
   return NextResponse.json(res.data);
 }
