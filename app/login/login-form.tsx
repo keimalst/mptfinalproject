@@ -12,7 +12,7 @@ export function LoginForm() {
   const error = state.error ?? notice;
 
   return (
-    <form action={action} className="space-y-5">
+    <form action={action} className="space-y-4">
       <input type="hidden" name="next" value={params.get("next") ?? ""} />
       <Field label="Email" htmlFor="email">
         <input id="email" name="email" type="email" autoComplete="username" required className={inputCls} placeholder="nama@its.ac.id" />
@@ -20,9 +20,13 @@ export function LoginForm() {
       <Field label="Kata sandi" htmlFor="password">
         <input id="password" name="password" type="password" autoComplete="current-password" required className={inputCls} />
       </Field>
-      {error && <p role="alert" className="rounded-md bg-signal-wash px-3 py-2 text-sm font-medium text-signal">{error}</p>}
-      <button type="submit" disabled={pending} className={cx(btn.base, btn.primary, "w-full py-2.5")}>
-        {pending ? "Memeriksa…" : "Masuk"}
+      {error && (
+        <p role="alert" className="rounded-lg border border-signal/30 bg-signal-wash px-3.5 py-2 text-xs font-medium text-signal">
+          {error}
+        </p>
+      )}
+      <button type="submit" disabled={pending} className={cx(btn.base, btn.primary, "mt-2 w-full py-2.5")}>
+        {pending ? "Memeriksa…" : "Masuk ke Workspace"}
       </button>
     </form>
   );

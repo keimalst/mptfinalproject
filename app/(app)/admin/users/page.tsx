@@ -15,7 +15,11 @@ export default async function UsersPage() {
   if (err) throw new Error(err.message);
   return (
     <>
-      <PageHeader title="Pengguna & Role" description="Ubah role, divisi, dan status aktif pengguna. Perubahan berlaku seketika karena ditegakkan di database (RLS). Akun baru dibuat lewat Supabase Auth dan otomatis berstatus Staff." />
+      <PageHeader
+        eyebrow="Access Control"
+        title="Pengguna & Role"
+        description="Ubah role, divisi, dan status aktif pengguna. Perubahan berlaku seketika karena ditegakkan di database (RLS)."
+      />
       <UsersTable initialUsers={users.data ?? []} roles={roles.data ?? []} divisions={divisions.data ?? []} meId={ctx.profile.id} />
     </>
   );

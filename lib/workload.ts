@@ -38,6 +38,19 @@ export type MemberWorkload = {
   is_overloaded: boolean;
 };
 
+export type OverCapacityAssessment = {
+  assignee_id: string;
+  full_name: string;
+  current_active_weight: number;
+  added_weight: number;
+  projected_weight: number;
+  capacity_weight: number;
+  projected_utilization_pct: number;
+  is_over_capacity: boolean;
+  severity: "normal" | "warning" | "critical";
+  message: string | null;
+};
+
 export const WORKLOAD_THRESHOLDS = {
   warningUtilizationPct: 65,
   bottleneckUtilizationPct: 85,
@@ -71,4 +84,65 @@ export async function getWorkloadReport(ctx: AuthContext, divisionFilter?: strin
   const bottlenecks = divisions.filter((d) => d.is_bottleneck);
 
   return { data: { divisions, members, bottlenecks, thresholds: WORKLOAD_THRESHOLDS } };
+}
+
+export async function evaluateAssigneeCapacity(
+  ctx: AuthContext,
+  assigneeId: string,
+  addedWeight: number,
+  excludeTaskId?: string,
+): Promise<OverCapacityAssessment | null> {
+  const { data: profile } = await ctx.supabase
+    .from("profiles")
+    .select("id, full_name")
+    .eq("id", assigneeId)
+    .maybeSingle();
+
+  if (!profile) return null;
+
+  let taskQuery = ctx.supabase
+    .from("tasks")
+    .select("id, weight, status")
+    .eq("assignee_id", assigneeId)
+    .neq("status", "done");
+
+  if (excludeTaskId) {
+    taskQuery = taskQuery.neq("id", excludeTaskId);
+  }
+
+  const { data: activeTasks, error } = await taskQuery;
+  if (error) return null;
+
+  const currentWeight = (activeTasks ?? []).reduce((sum, t) => sum + Number(t.weight ?? 0), 0);
+  const safeAdded = Math.max(0, Number(addedWeight) || 0);
+  const projectedWeight = currentWeight + safeAdded;
+  const capacityWeight = WORKLOAD_THRESHOLDS.memberCapacityWeight;
+  const projectedPct = Math.round(((projectedWeight / Math.max(capacityWeight, 1)) * 100) * 10) / 10;
+
+  const isOverCapacity = projectedWeight > capacityWeight;
+  const severity: OverCapacityAssessment["severity"] =
+    projectedWeight > capacityWeight
+      ? "critical"
+      : projectedPct >= WORKLOAD_THRESHOLDS.warningUtilizationPct
+        ? "warning"
+        : "normal";
+
+  const message = isOverCapacity
+    ? `Over-capacity: ${profile.full_name} akan memiliki bobot aktif ${projectedWeight}/${capacityWeight} (${projectedPct}%) jika tugas ini ditetapkan.`
+    : severity === "warning"
+      ? `Peringatan beban tinggi: ${profile.full_name} akan mencapai ${projectedWeight}/${capacityWeight} (${projectedPct}%).`
+      : null;
+
+  return {
+    assignee_id: profile.id,
+    full_name: profile.full_name,
+    current_active_weight: currentWeight,
+    added_weight: safeAdded,
+    projected_weight: projectedWeight,
+    capacity_weight: capacityWeight,
+    projected_utilization_pct: projectedPct,
+    is_over_capacity: isOverCapacity,
+    severity,
+    message,
+  };
 }

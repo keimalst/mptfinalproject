@@ -10,7 +10,9 @@ export type PermissionCode =
   | "documents:create" | "documents:read_all" | "documents:read_division"
   | "documents:review" | "documents:approve"
   | "audit:read" | "directives:create" | "directives:read" | "directives:resolve"
-  | "workload:read_all" | "workload:read_division";
+  | "workload:read_all" | "workload:read_division"
+  | "calendar:read" | "calendar:manage"
+  | "lpj:read" | "lpj:export";
 
 type Rule = { prefix: string; any: PermissionCode[] };
 
@@ -29,9 +31,13 @@ export const ROUTE_RULES: Rule[] = [
   { prefix: "/api/workload", any: ["workload:read_all", "workload:read_division"] },
   { prefix: "/tasks", any: ["tasks:read_all", "tasks:read_division", "tasks:read_own", "tasks:create"] },
   { prefix: "/api/tasks", any: ["tasks:read_all", "tasks:read_division", "tasks:read_own", "tasks:create"] },
+  { prefix: "/calendar", any: ["calendar:read", "calendar:manage"] },
+  { prefix: "/api/calendar", any: ["calendar:read", "calendar:manage"] },
   { prefix: "/documents/new", any: ["documents:create"] },
   { prefix: "/documents", any: ["documents:read_all", "documents:read_division", "documents:create"] },
   { prefix: "/api/documents", any: ["documents:read_all", "documents:read_division", "documents:create"] },
+  { prefix: "/laporan-lpj", any: ["lpj:read", "lpj:export"] },
+  { prefix: "/api/lpj", any: ["lpj:read", "lpj:export"] },
   { prefix: "/admin/users", any: ["users:manage_roles"] },
   { prefix: "/admin/roles", any: ["roles:manage_permissions"] },
 ];
@@ -51,7 +57,9 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/pengawasan", label: "Pengawasan", any: ["audit:read", "directives:read", "directives:create", "directives:resolve"] },
   { href: "/workload", label: "Beban Kerja", any: ["workload:read_all", "workload:read_division"] },
   { href: "/tasks", label: "Tugas & Sub-Event", any: ["tasks:read_all", "tasks:read_division", "tasks:read_own", "tasks:create"] },
+  { href: "/calendar", label: "Kalender Event", any: ["calendar:read", "calendar:manage"] },
   { href: "/documents", label: "Persuratan", any: ["documents:read_all", "documents:read_division", "documents:create"] },
+  { href: "/laporan-lpj", label: "Laporan LPJ", any: ["lpj:read", "lpj:export"] },
   { href: "/admin/users", label: "Pengguna & Role", any: ["users:manage_roles"] },
   { href: "/admin/roles", label: "Matriks Hak Akses", any: ["roles:manage_permissions"] },
   { href: "/akun", label: "Akun Saya", any: [] },
@@ -61,4 +69,10 @@ export function homeFor(perms: ReadonlySet<string>) {
   if (hasAny(perms, ["dashboard:view_all", "dashboard:view_division"])) return "/dashboard";
   if (hasAny(perms, ["tasks:read_own"])) return "/tasks";
   return "/akun";
+}
+
+export function extractMentionUsernames(content: string): string[] {
+  const matches = content.match(/@([a-zA-Z0-9._-]+)/g);
+  if (!matches) return [];
+  return Array.from(new Set(matches.map((m) => m.slice(1).toLowerCase())));
 }

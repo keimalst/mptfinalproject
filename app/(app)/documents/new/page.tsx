@@ -8,7 +8,11 @@ export default async function NewDocumentPage() {
   await requirePermission("documents:create");
   return (
     <>
-      <PageHeader title="Ajukan surat baru" description="Lengkapi metadata dan unggah berkas PDF/DOCX (maks. 10 MB). Surat langsung masuk antrean review Ketua Pelaksana." />
+      <PageHeader
+        eyebrow="Persuratan Birokrasi"
+        title="Ajukan surat baru"
+        description="Lengkapi metadata dan unggah berkas PDF/DOCX (maks. 10 MB). Surat langsung masuk antrean review Ketua Pelaksana."
+      />
       <UploadForm />
     </>
   );

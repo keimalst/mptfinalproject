@@ -18,7 +18,11 @@ export default async function RolesPage() {
   roleRows.forEach((r) => (matrix[r.code] = (rp.data ?? []).filter((x) => x.role_code === r.code).map((x) => x.permission_code)));
   return (
     <>
-      <PageHeader title="Matriks Hak Akses" description="Atur izin tiap role. Izin mengelola pengguna dan hak akses pada role Admin dikunci agar sistem tidak terkunci." />
+      <PageHeader
+        eyebrow="RBAC Governance"
+        title="Matriks Hak Akses"
+        description="Atur izin tiap role. Izin mengelola pengguna dan hak akses pada role Admin dikunci agar sistem tidak terkunci."
+      />
       <PermissionMatrix roles={roleRows} permissions={perms.data ?? []} initial={matrix} />
     </>
   );

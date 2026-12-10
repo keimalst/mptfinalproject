@@ -32,28 +32,45 @@ export function PermissionMatrix({ roles, permissions, initial }: {
   const groups = [...new Set(permissions.map((p) => p.group_name))];
   return (
     <div className="space-y-4">
-      <p role="status" aria-live="polite" className={cx("min-h-5 text-sm font-medium", msg?.ok ? "text-ok" : "text-signal")}>{msg?.text}</p>
+      {msg && (
+        <p role="status" aria-live="polite" className={cx("rounded-lg border px-3.5 py-2 text-xs font-semibold", msg.ok ? "border-ok/30 bg-ok-wash text-ok" : "border-signal/30 bg-signal-wash text-signal")}>
+          {msg.text}
+        </p>
+      )}
       <Panel className="overflow-x-auto">
         <table className="w-full min-w-[760px] text-sm">
           <thead>
-            <tr className="text-left text-ink-soft">
-              <th className="px-5 py-3 font-medium">Izin</th>
-              {roles.map((r) => <th key={r.code} className="px-3 py-3 text-center font-medium">{r.name}</th>)}
+            <tr className="border-b border-line bg-paper/60 text-left text-xs font-semibold tracking-wider text-ink-soft uppercase">
+              <th className="px-5 py-3">Izin</th>
+              {roles.map((r) => <th key={r.code} className="px-3 py-3 text-center">{r.name}</th>)}
             </tr>
           </thead>
           <tbody>
             {groups.map((g) => (
               <Fragment key={g}>
-                <tr className="border-t border-line bg-paper"><th colSpan={roles.length + 1} className="px-5 py-2 text-left font-display text-sm font-semibold">{g}</th></tr>
+                <tr className="border-t border-line bg-paper/80">
+                  <th colSpan={roles.length + 1} className="px-5 py-2.5 text-left font-display text-xs font-bold tracking-wider text-petrol uppercase">
+                    {g}
+                  </th>
+                </tr>
                 {permissions.filter((p) => p.group_name === g).map((p) => (
-                  <tr key={p.code} className="border-t border-line">
-                    <td className="px-5 py-2.5"><p>{p.description}</p><p className="font-mono text-xs text-ink-soft">{p.code}</p></td>
+                  <tr key={p.code} className="border-t border-line/80 transition-colors hover:bg-paper/40">
+                    <td className="px-5 py-3">
+                      <p className="font-medium text-ink">{p.description}</p>
+                      <p className="font-mono text-xs text-ink-soft">{p.code}</p>
+                    </td>
                     {roles.map((r) => {
                       const locked = r.code === "admin" && LOCKED.has(p.code);
                       return (
-                        <td key={r.code} className="px-3 py-2.5 text-center">
-                          <input type="checkbox" className="size-4 accent-petrol" checked={draft[r.code].includes(p.code)} disabled={locked}
-                            onChange={() => toggle(r.code, p.code)} aria-label={`${r.name}: ${p.description}`} />
+                        <td key={r.code} className="px-3 py-3 text-center">
+                          <input
+                            type="checkbox"
+                            className="size-4 cursor-pointer accent-petrol disabled:cursor-not-allowed"
+                            checked={draft[r.code].includes(p.code)}
+                            disabled={locked}
+                            onChange={() => toggle(r.code, p.code)}
+                            aria-label={`${r.name}: ${p.description}`}
+                          />
                         </td>
                       );
                     })}
@@ -61,11 +78,13 @@ export function PermissionMatrix({ roles, permissions, initial }: {
                 ))}
               </Fragment>
             ))}
-            <tr className="border-t border-line">
-              <td className="px-5 py-3 text-ink-soft">Simpan perubahan per role</td>
+            <tr className="border-t border-line bg-paper/50">
+              <td className="px-5 py-3.5 text-xs font-semibold text-ink-soft">Simpan perubahan per role</td>
               {roles.map((r) => (
-                <td key={r.code} className="px-3 py-3 text-center">
-                  <button disabled={!dirty(r.code) || busy === r.code} onClick={() => save(r)} className={cx(btn.base, btn.primary, "px-3 py-1.5")}>{busy === r.code ? "…" : "Simpan"}</button>
+                <td key={r.code} className="px-3 py-3.5 text-center">
+                  <button disabled={!dirty(r.code) || busy === r.code} onClick={() => save(r)} className={cx(btn.base, btn.primary, "px-3.5 py-1.5 text-xs")}>
+                    {busy === r.code ? "…" : "Simpan"}
+                  </button>
                 </td>
               ))}
             </tr>

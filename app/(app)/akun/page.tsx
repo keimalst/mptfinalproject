@@ -14,22 +14,37 @@ export default async function AccountPage() {
 
   return (
     <>
-      <PageHeader title="Akun Saya" description="Ringkasan identitas dan hak akses role Anda." />
-      <Panel className="mb-6 grid gap-5 p-6 sm:grid-cols-3">
-        <div><p className="text-sm text-ink-soft">Nama</p><p className="font-semibold">{profile.fullName || "—"}</p></div>
-        <div><p className="text-sm text-ink-soft">Email</p><p className="break-all font-semibold">{profile.email}</p></div>
+      <PageHeader eyebrow="Profile & Permissions" title="Akun Saya" description="Ringkasan identitas dan hak akses role Anda di workspace CENTRA." />
+      <Panel className="mb-7 grid gap-5 p-6 sm:grid-cols-3">
         <div>
-          <p className="text-sm text-ink-soft">Role & divisi</p>
-          <p className="font-semibold">{profile.roleName}{division.data ? ` · ${division.data.name}` : ""}</p>
+          <p className="text-xs font-semibold tracking-wider text-ink-soft uppercase">Nama Lengkap</p>
+          <p className="mt-1 text-base font-bold text-ink">{profile.fullName || "—"}</p>
+        </div>
+        <div>
+          <p className="text-xs font-semibold tracking-wider text-ink-soft uppercase">Email Institusi</p>
+          <p className="mt-1 break-all text-base font-bold text-ink">{profile.email}</p>
+        </div>
+        <div>
+          <p className="text-xs font-semibold tracking-wider text-ink-soft uppercase">Role &amp; Divisi</p>
+          <p className="mt-1 text-base font-bold text-ink">
+            {profile.roleName}
+            {division.data ? ` · ${division.data.name}` : ""}
+          </p>
         </div>
       </Panel>
-      <h2 className="mb-3 text-lg font-semibold">Hak akses role Anda</h2>
+
+      <h2 className="mb-3.5 text-base font-bold text-ink">Matriks Hak Akses Aktif</h2>
       <div className="grid gap-4 sm:grid-cols-2">
         {[...groups].map(([group, list]) => (
           <Panel key={group} className="p-5">
-            <h3 className="mb-2 font-semibold">{group}</h3>
-            <ul className="space-y-1.5 text-sm text-ink-soft">
-              {list.map((p) => <li key={p.code}>{p.description}</li>)}
+            <h3 className="mb-2.5 text-xs font-bold tracking-wider text-petrol uppercase">{group}</h3>
+            <ul className="space-y-2 text-sm text-ink-soft">
+              {list.map((p) => (
+                <li key={p.code} className="flex items-start gap-2">
+                  <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-petrol" aria-hidden />
+                  <span>{p.description}</span>
+                </li>
+              ))}
             </ul>
           </Panel>
         ))}

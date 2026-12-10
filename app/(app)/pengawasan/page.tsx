@@ -53,6 +53,7 @@ export default async function PengawasanPage() {
   return (
     <>
       <PageHeader
+        eyebrow="Governance & Audit"
         title="Pengawasan & Arahan Strategis"
         description="Rekam jejak persetujuan dokumen, aktivitas lintas peran, dan catatan arahan strategis Pembina kepada Ketua Pelaksana."
       />
