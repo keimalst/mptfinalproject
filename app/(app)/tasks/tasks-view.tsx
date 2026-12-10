@@ -61,7 +61,7 @@ const PRIORITY_META: Record<TaskRow["priority"], { label: string; tone: "neutral
 };
 
 const COLUMNS: { key: TaskRow["status"]; label: string; dot: string }[] = [
-  { key: "todo", label: "To Do", dot: "bg-slate-400" },
+  { key: "todo", label: "To Do", dot: "bg-[#9E9AB2]" },
   { key: "in_progress", label: "In Progress", dot: "bg-petrol" },
   { key: "review", label: "In Review", dot: "bg-amber-500" },
   { key: "blocked", label: "Blocked", dot: "bg-signal" },
@@ -729,7 +729,7 @@ export function TasksView({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#19172B]/55 p-4 backdrop-blur-[2px]"
         >
           <div className="surface-elevated w-full max-w-md rounded-2xl p-6">
             <form onSubmit={submitBlocker} className="space-y-4">
@@ -794,7 +794,7 @@ export function TasksView({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#19172B]/55 p-4 backdrop-blur-[2px]"
         >
           <div className="surface-elevated flex max-h-[85vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl p-5 sm:p-6">
             <div className="flex items-start justify-between gap-3 border-b border-line pb-3.5">

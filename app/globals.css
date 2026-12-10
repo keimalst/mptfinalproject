@@ -1,22 +1,22 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #f3f5f8;
-  --color-card: #ffffff;
-  --color-ink: #0f1c2e;
-  --color-ink-soft: #52637a;
-  --color-line: #e2e8f0;
-  --color-line-strong: #cbd5e1;
-  --color-petrol: #0f6b64;
-  --color-petrol-deep: #094c47;
-  --color-petrol-wash: #e6f3f1;
-  --color-signal: #c62828;
-  --color-signal-wash: #fdecec;
-  --color-amber: #9a5b13;
-  --color-amber-wash: #fef3e2;
-  --color-ok: #1f7a4c;
-  --color-ok-wash: #e6f5ed;
-  --color-sidebar: #0e1626;
+  --color-paper: #F7F7FA;
+  --color-card: #FFFFFF;
+  --color-ink: #19172B;
+  --color-ink-soft: #6C6982;
+  --color-line: #ECEAF3;
+  --color-line-strong: #DAD6EA;
+  --color-petrol: #6544DB;
+  --color-petrol-deep: #4F31BD;
+  --color-petrol-wash: #F1EDFD;
+  --color-signal: #DC2626;
+  --color-signal-wash: #FEE2E2;
+  --color-amber: #B45309;
+  --color-amber-wash: #FEF3C7;
+  --color-ok: #059669;
+  --color-ok-wash: #D1FAE5;
+  --color-sidebar: #19172B;
   --font-sans: "Source Sans 3 Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Bricolage Grotesque Variable", "Source Sans 3 Variable", ui-sans-serif, system-ui, sans-serif;
 }
@@ -33,7 +33,7 @@ body {
   background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  font-size: 15.5px;
+  font-size: 15px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -41,13 +41,13 @@ body {
 
 h1, h2, h3, h4 {
   font-family: var(--font-display);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
 }
 
 :focus-visible {
   outline: 2px solid var(--color-petrol);
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: 8px;
 }
 
 .tabular {
@@ -57,13 +57,18 @@ h1, h2, h3, h4 {
 .surface-card {
   background: var(--color-card);
   border: 1px solid var(--color-line);
-  box-shadow: 0 1px 2px 0 rgba(15, 28, 46, 0.04), 0 1px 3px 0 rgba(15, 28, 46, 0.02);
+  box-shadow: 0 1px 2px 0 rgba(25, 23, 43, 0.03), 0 1px 4px 0 rgba(25, 23, 43, 0.02);
 }
 
 .surface-elevated {
   background: var(--color-card);
   border: 1px solid var(--color-line);
-  box-shadow: 0 10px 25px -5px rgba(15, 28, 46, 0.08), 0 4px 10px -2px rgba(15, 28, 46, 0.04);
+  box-shadow: 0 12px 28px -6px rgba(25, 23, 43, 0.12), 0 4px 12px -2px rgba(25, 23, 43, 0.05);
+}
+
+.hero-banner-gradient {
+  background: linear-gradient(125deg, #271E48 0%, #4A2FB8 52%, #6544DB 100%);
+  box-shadow: 0 10px 26px -8px rgba(101, 68, 219, 0.35);
 }
 
 @keyframes pulse-dot {

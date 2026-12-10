@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: { default: "CENTRA", template: "%s · CENTRA" },
   description: "Tata kelola kepanitiaan kampus: akses berbasis peran, progres divisi (IPMS), dan persuratan birokrasi.",
 };
-export const viewport: Viewport = { themeColor: "#0d2027" };
+export const viewport: Viewport = { themeColor: "#19172B" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

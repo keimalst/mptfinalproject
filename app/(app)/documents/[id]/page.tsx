@@ -64,7 +64,7 @@ export default async function DocumentDetail({ params }: PageProps<"/documents/[
             <li key={s} className="surface-card rounded-xl p-3 text-xs">
               <div className="mb-2 flex items-center justify-between">
                 <span className="tabular font-semibold text-ink-soft">0{idx + 1}</span>
-                <span className={cx("size-2 rounded-full", current ? "bg-petrol" : done ? "bg-ok" : "bg-slate-200")} />
+                <span className={cx("size-2 rounded-full", current ? "bg-petrol" : done ? "bg-ok" : "bg-[#E2DFEE]")} />
               </div>
               <p className={cx("font-bold", current ? "text-petrol-deep" : done ? "text-ink" : "text-ink-soft")}>
                 {STATUS_META[s].label}

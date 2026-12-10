@@ -73,7 +73,7 @@ export function LPJView({ initialMetrics, blockedTasks, divisions, canExport }: 
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="surface-card rounded-xl border-t-4 border-t-slate-700 px-5 py-4">
+        <div className="surface-card rounded-xl border-t-4 border-t-ink px-5 py-4">
           <p className="text-xs font-semibold tracking-wide text-ink-soft uppercase">Total Tugas</p>
           <p className="tabular mt-1.5 font-display text-3xl font-bold text-ink">{initialMetrics.total_tasks}</p>
         </div>

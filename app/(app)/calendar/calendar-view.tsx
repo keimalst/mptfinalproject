@@ -181,7 +181,7 @@ export function CalendarView({ initialMilestones, initialDeadlines, divisions, c
       </div>
 
       {isModalOpen && (
-        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-[2px]">
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-[#19172B]/55 p-4 backdrop-blur-[2px]">
           <div className="surface-elevated w-full max-w-md rounded-2xl p-6">
             <form onSubmit={handleCreateMilestone} className="space-y-4">
               <div className="border-b border-line pb-3">

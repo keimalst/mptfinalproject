@@ -104,7 +104,7 @@ export function WorkloadView({ initial }: { initial: WorkloadPayload }) {
             {data.bottlenecks.length > 0 ? "Membutuhkan relokasi beban" : "Semua divisi terkendali"}
           </p>
         </div>
-        <div className="surface-card rounded-xl border-t-4 border-t-slate-700 px-5 py-4">
+        <div className="surface-card rounded-xl border-t-4 border-t-ink px-5 py-4">
           <dt className="text-xs font-semibold tracking-wide text-ink-soft uppercase">Total Tugas Aktif</dt>
           <dd className="tabular mt-1.5 font-display text-3xl font-bold text-ink">{totalActiveTasks}</dd>
           <p className="mt-1 text-xs text-ink-soft">Belum berstatus selesai</p>
@@ -118,7 +118,7 @@ export function WorkloadView({ initial }: { initial: WorkloadPayload }) {
           <dt className="flex items-center justify-between text-xs font-semibold tracking-wide text-ink-soft uppercase">
             <span>Tugas Kritis</span>
             <span
-              className={cx("size-2 rounded-full", live ? "live-dot bg-ok" : "bg-slate-400")}
+              className={cx("size-2 rounded-full", live ? "live-dot bg-ok" : "bg-[#9E9AB2]")}
               title={live ? "Realtime aktif" : "Offline"}
             />
           </dt>
@@ -170,7 +170,7 @@ export function WorkloadView({ initial }: { initial: WorkloadPayload }) {
                         <span>Utilisasi ({div.active_weight}/{div.effective_capacity_weight} poin)</span>
                         <span className="tabular font-bold text-ink">{div.utilization_pct}%</span>
                       </div>
-                      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-[#F3F2F8]">
                         <div className={cx("h-full rounded-full transition-all duration-300", meta.bar)} style={{ width: `${pct}%` }} />
                       </div>
                     </div>
