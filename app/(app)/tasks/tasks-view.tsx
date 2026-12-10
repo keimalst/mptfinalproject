@@ -614,7 +614,7 @@ export function TasksView({
                           <div className="flex items-center justify-between gap-2 text-[11.5px] text-ink-soft">
                             <span className="truncate">{task.assignee?.full_name ?? "Belum ada PIC"}</span>
                             <span className={cx("tabular shrink-0", overdue && "font-semibold text-signal")}>
-                              {dueLabel(task.due_date, now)}
+                              {dueLabel(task.due_date, now ?? 0)}
                             </span>
                           </div>
 
@@ -689,7 +689,7 @@ export function TasksView({
                         {(PRIORITY_META[t.priority] ?? PRIORITY_META.medium).label}
                       </Badge>
                     </td>
-                    <td className="tabular px-4 py-3 text-xs text-ink-soft">{dueLabel(t.due_date, now)}</td>
+                    <td className="tabular px-4 py-3 text-xs text-ink-soft">{dueLabel(t.due_date, now ?? 0)}</td>
                     <td className="px-4 py-3">
                       {canMove ? (
                         <select

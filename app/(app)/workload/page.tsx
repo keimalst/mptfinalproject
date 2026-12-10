@@ -8,7 +8,7 @@ export const metadata = { title: "Visibilitas Beban Kerja & Bottleneck" };
 export default async function WorkloadPage() {
   const ctx = await requirePermission("workload:read_all", "workload:read_division");
   const r = await getWorkloadReport(ctx);
-  if ("error" in r) throw new Error(r.error.message);
+  if ("error" in r && r.error) throw new Error(r.error.message);
 
   return (
     <>
